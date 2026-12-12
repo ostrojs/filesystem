@@ -1,6 +1,6 @@
 {
     "name": "@ostro/filesystem",
-    "version": "2.0.0-alpha.5",
+    "version": "2.0.0",
     "description": "filesystem module for OstroJS",
     "main": "filesystemManager.js",
     "types": ".typed/filesystemManager.d.ts",
@@ -22,8 +22,8 @@
         "lint:check": "tsc --noEmit"
     },
     "dependencies": {
-        "@ostro/contracts": "^2.0.0-alpha.6",
-        "@ostro/support": "^2.0.0-alpha.4",
+        "@ostro/contracts": "^2.0.0",
+        "@ostro/support": "^2.0.0",
         "filehound": "^1.17.6",
         "fs-extra": "^11.4.1",
         "uuid": "^11.1.1"
@@ -49,7 +49,7 @@
     },
     "homepage": "https://github.com/ostrojs/filesystem#readme",
     "devDependencies": {
-        "@ostro/builder": "^2.0.0-alpha.5",
+        "@ostro/builder": "^2.0.0",
         "@types/jest": "^30.0.0",
         "@types/node": "^22.0.0",
         "jest": "^30.5.2",
