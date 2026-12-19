@@ -1,66 +1,66 @@
 {
-    "name": "@ostro/filesystem",
-    "version": "2.0.0",
-    "description": "filesystem module for OstroJS",
-    "main": "filesystemManager.js",
-    "types": ".typed/filesystemManager.d.ts",
-    "exports": {
-        ".": {
-            "types": "./.typed/filesystemManager.d.ts",
-            "default": "./filesystemManager.js"
-        },
-        "./*": {
-            "types": "./.typed/*.d.ts",
-            "default": "./*.js"
-        }
+  "name": "@ostro/filesystem",
+  "version": "2.0.0",
+  "description": "filesystem module for OstroJS",
+  "main": "filesystemManager.js",
+  "types": ".typed/filesystemManager.d.ts",
+  "exports": {
+    ".": {
+      "types": "./.typed/filesystemManager.d.ts",
+      "default": "./filesystemManager.js"
     },
-    "scripts": {
-        "build": "npm run lint:check && rm -rf build && ostro-build --prepare",
-        "prepublishOnly": "npm run build",
-        "test": "jest",
-        "clean": "rm -rf build coverage",
-        "lint:check": "tsc --noEmit"
-    },
-    "dependencies": {
-        "@ostro/contracts": "^2.0.0",
-        "@ostro/support": "^2.0.0",
-        "filehound": "^1.17.6",
-        "fs-extra": "^11.4.1",
-        "uuid": "^11.1.1"
-    },
-    "engines": {
-        "node": ">=18.0.0"
-    },
-    "engineStrict": true,
-    "keywords": [
-        "filesystem",
-        "storage",
-        "NodeJS Filesystem",
-        "OstroJS Filesystem"
-    ],
-    "author": "amar",
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/ostrojs/filesystem.git"
-    },
-    "bugs": {
-        "url": "https://github.com/ostrojs/filesystem/issues"
-    },
-    "homepage": "https://github.com/ostrojs/filesystem#readme",
-    "devDependencies": {
-        "@ostro/builder": "^2.0.0",
-        "@types/jest": "^30.0.0",
-        "@types/node": "^22.0.0",
-        "jest": "^30.5.2",
-        "ts-jest": "^29.4.15",
-        "ts-node": "^10.9.2",
-        "typescript": "^5.8.0"
-    },
-    "overrides": {
-        "sprintf-js": "^1.1.3",
-        "braces": "^3.0.3",
-        "argparse": "^2.0.1",
-        "js-yaml": "^4.1.0"
+    "./*": {
+      "types": "./.typed/*.d.ts",
+      "default": "./*.js"
     }
+  },
+  "scripts": {
+    "build": "npm run lint:check && rm -rf build && ostro-build --prepare",
+    "prepublishOnly": "npm run build",
+    "test": "jest",
+    "clean": "rm -rf build coverage",
+    "lint:check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ostro/contracts": "^2.0.0",
+    "@ostro/support": "^2.0.0",
+    "filehound": "^1.17.6",
+    "fs-extra": "^11.4.1",
+    "uuid": "^11.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "engineStrict": true,
+  "keywords": [
+    "filesystem",
+    "storage",
+    "NodeJS Filesystem",
+    "OstroJS Filesystem"
+  ],
+  "author": "OstroJS Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ostrojs/filesystem.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ostrojs/filesystem/issues"
+  },
+  "homepage": "https://github.com/ostrojs/filesystem#readme",
+  "devDependencies": {
+    "@ostro/builder": "^2.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "sprintf-js": "^1.1.3",
+    "braces": "^3.0.3",
+    "argparse": "^2.0.1",
+    "js-yaml": "^4.1.0"
+  }
 }
