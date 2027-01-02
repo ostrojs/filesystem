@@ -10,10 +10,20 @@ describe("Cloud Adapters (S3 and Azure) Unit Tests", () => {
 
         beforeEach(() => {
             mockS3Conn = {
+                config: { params: { Bucket: "mybucket" } },
                 getObject: jest.fn().mockReturnValue({
                     promise: jest.fn()
                 }),
                 upload: jest.fn().mockReturnValue({
+                    promise: jest.fn()
+                }),
+                headObject: jest.fn().mockReturnValue({
+                    promise: jest.fn()
+                }),
+                deleteObject: jest.fn().mockReturnValue({
+                    promise: jest.fn()
+                }),
+                copyObject: jest.fn().mockReturnValue({
                     promise: jest.fn()
                 })
             };
@@ -118,6 +128,107 @@ describe("Cloud Adapters (S3 and Azure) Unit Tests", () => {
 
             await new Promise((r) => customS3.write("b.txt", Buffer.from("data"), {}, r));
             expect(customHandler.write).toHaveBeenCalled();
+        });
+
+        test("has() checks object existence with default and custom handlers", async () => {
+            mockS3Conn.headObject().promise.mockResolvedValue({});
+            await new Promise((resolve) => {
+                s3Adapter.has("/exists.txt", undefined, (err, exists, basePath) => {
+                    expect(mockS3Conn.headObject).toHaveBeenCalledWith({ Key: "exists.txt" });
+                    expect(err).toBeNull();
+                    expect(exists).toBe(true);
+                    expect(basePath).toBe("https://mybucket.s3.amazonaws.com");
+                    resolve();
+                });
+            });
+
+            mockS3Conn.headObject().promise.mockRejectedValue(new Error("NotFound"));
+            await new Promise((resolve) => {
+                s3Adapter.has("missing.txt", {}, (err, exists) => {
+                    expect(err).toBeDefined();
+                    expect(exists).toBe(false);
+                    resolve();
+                });
+            });
+
+            const customHandler = { has: jest.fn(({ callback }) => callback(null, true)) };
+            const customS3 = new S3Adapter(mockS3Client, { handler: customHandler });
+            mockS3Conn.headObject().promise.mockResolvedValue({});
+            await new Promise((resolve) => customS3.has("a.txt", {}, resolve));
+            expect(customHandler.has).toHaveBeenCalled();
+        });
+
+        test("delete() removes object with default and custom handlers", async () => {
+            mockS3Conn.deleteObject().promise.mockResolvedValue({});
+            await new Promise((resolve) => {
+                s3Adapter.delete("/old.txt", undefined, (err, deleted, basePath) => {
+                    expect(mockS3Conn.deleteObject).toHaveBeenCalledWith({ Key: "old.txt" });
+                    expect(err).toBeNull();
+                    expect(deleted).toBe(true);
+                    expect(basePath).toBe("https://mybucket.s3.amazonaws.com");
+                    resolve();
+                });
+            });
+
+            mockS3Conn.deleteObject().promise.mockRejectedValue(new Error("delete fail"));
+            await new Promise((resolve) => {
+                s3Adapter.delete("locked.txt", {}, (err, deleted) => {
+                    expect(err).toBeDefined();
+                    expect(deleted).toBe(false);
+                    resolve();
+                });
+            });
+
+            const customHandler = { delete: jest.fn(({ callback }) => callback(null, true)) };
+            const customS3 = new S3Adapter(mockS3Client, { handler: customHandler });
+            mockS3Conn.deleteObject().promise.mockResolvedValue({});
+            await new Promise((resolve) => customS3.delete("a.txt", {}, resolve));
+            expect(customHandler.delete).toHaveBeenCalled();
+        });
+
+        test("move() copies then deletes source and handles copy/delete errors", async () => {
+            mockS3Conn.copyObject().promise.mockResolvedValue({});
+            mockS3Conn.deleteObject().promise.mockResolvedValue({});
+            await new Promise((resolve) => {
+                s3Adapter.move("/src\\file name.txt", "/dest/file.txt", (err, response, destKey, basePath) => {
+                    expect(mockS3Conn.copyObject).toHaveBeenCalledWith({
+                        CopySource: "mybucket/src/file%20name.txt",
+                        Key: "dest/file.txt"
+                    });
+                    expect(mockS3Conn.deleteObject).toHaveBeenCalledWith({ Key: "src/file name.txt" });
+                    expect(err).toBeNull();
+                    expect(response).toEqual({});
+                    expect(destKey).toBe("dest/file.txt");
+                    expect(basePath).toBe("https://mybucket.s3.amazonaws.com");
+                    resolve();
+                });
+            });
+
+            mockS3Conn.deleteObject.mockClear();
+            mockS3Conn.copyObject().promise.mockRejectedValue(new Error("copy fail"));
+            await new Promise((resolve) => {
+                s3Adapter.move("src.txt", "dest.txt", (err, response) => {
+                    expect(err).toBeDefined();
+                    expect(response).toBeNull();
+                    expect(mockS3Conn.deleteObject).not.toHaveBeenCalled();
+                    resolve();
+                });
+            });
+
+            mockS3Conn.config = {};
+            mockS3Conn.copyObject().promise.mockResolvedValue({});
+            mockS3Conn.deleteObject().promise.mockRejectedValue(new Error("delete fail"));
+            await new Promise((resolve) => {
+                s3Adapter.move("src.txt", "dest.txt", (err, response) => {
+                    expect(mockS3Conn.copyObject).toHaveBeenLastCalledWith({
+                        CopySource: "src.txt",
+                        Key: "dest.txt"
+                    });
+                    expect(err).toBeDefined();
+                    expect(response).toBeNull();
+                    resolve();
+                });
+            });
         });
     });
 
